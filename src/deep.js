@@ -2,6 +2,8 @@
 // domain whose owner has proved control (see src/verify.js). Small, fixed list:
 // no brute forcing, no wordlists, no exploitation.
 
+import { fetchLimited } from './fetcher.js';
+
 const UA = 'SecurityCheckup/0.1 (owner-verified checkup)';
 
 const TARGETS = [
@@ -88,24 +90,21 @@ function headersToObject(headers) {
 }
 
 async function probe(baseUrl, target, opts) {
-  const fetchImpl = opts.fetchImpl || fetch;
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), opts.timeoutMs || 8000);
   try {
-    const res = await fetchImpl(`${baseUrl}${target.path}`, {
-      redirect: 'manual', // a redirect to a login page is not a hit
+    const res = await fetchLimited(`${baseUrl}${target.path}`, {
+      fetchImpl: opts.fetchImpl,
+      timeoutMs: opts.timeoutMs || 8000,
+      follow: false, // a redirect to a login page is not a hit
+      maxBytes: 4096,
+      readBody: true,
       headers: { 'user-agent': UA, range: 'bytes=0-4095' },
-      signal: controller.signal,
     });
     const headers = headersToObject(res.headers);
     if (res.status !== 200 && res.status !== 206) return { hit: false, status: res.status };
-    const text = await res.text();
-    const body = text.slice(0, 4096);
+    const body = (res.body || '').slice(0, 4096);
     return { hit: target.match(body, headers), status: res.status, body };
   } catch (error) {
     return { hit: false, error: (error && error.message) || 'failed' };
-  } finally {
-    clearTimeout(timer);
   }
 }
 

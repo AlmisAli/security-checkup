@@ -7,13 +7,17 @@ import { runDeepChecks } from './deep.js';
 import { serverSecret, verifyToken, verificationRecord, isVerified } from './verify.js';
 import { renderHome, renderReport, renderVerify, renderError, renderText } from './render.js';
 import { BACKGROUND_JS } from './background.js';
+import { UI_JS } from './ui.js';
+import { checkRateLimit } from './ratelimit.js';
+
+// The Durable Object class has to be exported from the entry module.
+export { RateLimiter } from './ratelimit.js';
 
 const CACHE_TTL_MS = 10 * 60 * 1000;
 const RATE_WINDOW_MS = 10 * 60 * 1000;
 const RATE_MAX = 30;
 
 const cache = new Map(); // domain -> { at, report }
-const buckets = new Map(); // client -> { at, count }
 
 const SECURITY_HEADERS = {
   'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; script-src 'self'; img-src 'self' data:; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
@@ -29,24 +33,6 @@ function respond(body, status = 200, extra = {}) {
     status,
     headers: { ...SECURITY_HEADERS, 'content-type': 'text/html; charset=utf-8', ...extra },
   });
-}
-
-function clientKey(request) {
-  return request.headers.get('cf-connecting-ip')
-    || (request.headers.get('x-forwarded-for') || '').split(',')[0].trim()
-    || 'unknown';
-}
-
-function rateLimited(request) {
-  const key = clientKey(request);
-  const now = Date.now();
-  const bucket = buckets.get(key);
-  if (!bucket || now - bucket.at > RATE_WINDOW_MS) {
-    buckets.set(key, { at: now, count: 1 });
-    return false;
-  }
-  bucket.count += 1;
-  return bucket.count > RATE_MAX;
 }
 
 async function getReport(domain) {
@@ -71,6 +57,11 @@ export async function handle(request, env = {}) {
       headers: { ...SECURITY_HEADERS, 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'public, max-age=86400' },
     });
   }
+  if (url.pathname === '/ui.js') {
+    return new Response(UI_JS, {
+      headers: { ...SECURITY_HEADERS, 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'public, max-age=86400' },
+    });
+  }
   if (url.pathname === '/' && (request.method === 'GET' || request.method === 'HEAD')) {
     return respond(renderHome({ value: url.searchParams.get('domain') || '' }));
   }
@@ -91,7 +82,7 @@ export async function handle(request, env = {}) {
       : respond(renderHome({ error: 'Enter a domain name, like example.org.' }).html, 400);
   }
 
-  if (rateLimited(request)) {
+  if (await checkRateLimit(request, env, { limit: RATE_MAX, windowMs: RATE_WINDOW_MS })) {
     const message = 'Too many checkups from this connection in a short time. Try again in a few minutes.';
     return wantsJson
       ? new Response(JSON.stringify({ error: message }), { status: 429, headers: { 'content-type': 'application/json' } })

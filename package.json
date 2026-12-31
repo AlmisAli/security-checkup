@@ -6,7 +6,9 @@
   "description": "Free, plain-language security checkup for small non-profits and student clubs",
   "scripts": {
     "dev": "node src/dev.mjs",
-    "test": "node test/smoke.mjs && node test/deep.mjs",
+    "test": "node test/offline.mjs && node test/net.mjs && node test/deep.mjs",
+    "test:live": "node test/smoke.mjs && node test/deep.mjs",
+    "fixtures": "node test/fixtures/make.mjs",
     "start": "node src/dev.mjs"
   },
   "license": "MIT",

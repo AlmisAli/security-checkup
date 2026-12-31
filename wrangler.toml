@@ -5,3 +5,13 @@ compatibility_date = "2026-12-01"
 
 [observability]
 enabled = true
+
+# Rate limiting lives in a Durable Object so one client has one counter, however
+# many isolates Cloudflare puts the request on. Free plan supports this.
+[[durable_objects.bindings]]
+name = "RATE_LIMITER"
+class_name = "RateLimiter"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["RateLimiter"]

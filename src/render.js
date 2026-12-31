@@ -20,7 +20,9 @@ export function escapeHtml(value) {
 
 const STYLE = `
 :root{
-  --ink:#151a21; --muted:#5b6472; --line:#e2e5e9; --bg:#faf9f7; --card:#fff;
+  --ink:#151a21; --muted:#5b6472; --line:#e2e5e9; --bg:#faf9f7;
+  --card:rgba(255,255,255,.55); --card-lit:rgba(255,255,255,.78);
+  --glass-line:rgba(255,255,255,.82); --glass-line-lit:rgba(255,255,255,.98);
   --good:#17603c; --good-bg:#e8f4ec; --warn:#7a4d00; --warn-bg:#fdf1dc;
   --bad:#93211c; --bad-bg:#fbe9e7; --info:#2f4a6b; --info-bg:#eaf0f7;
 }
@@ -37,7 +39,27 @@ h4{font-size:.92rem;margin:14px 0 6px;text-transform:none}
 p{margin:0 0 10px}
 .lede{color:var(--muted);margin:0 0 22px}
 .meta{color:var(--muted);font-size:.86rem;margin:0 0 20px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:14px 0}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.card{position:relative;overflow:hidden;
+  background:var(--card);border:1px solid var(--glass-line);border-radius:16px;padding:18px 20px;margin:14px 0;
+  -webkit-backdrop-filter:blur(14px) saturate(150%);backdrop-filter:blur(14px) saturate(150%);
+  box-shadow:0 10px 30px rgba(21,26,33,.10), inset 0 1px 0 rgba(255,255,255,.65);
+  animation:rise .65s cubic-bezier(.2,.7,.2,1) backwards;
+  transition:transform .35s cubic-bezier(.2,.7,.2,1), box-shadow .35s ease, background .35s ease, border-color .35s ease}
+.card:nth-of-type(2){animation-delay:.08s}
+.card:nth-of-type(3){animation-delay:.14s}
+.card:nth-of-type(4){animation-delay:.2s}
+.card:nth-of-type(5){animation-delay:.26s}
+.card:nth-of-type(6){animation-delay:.32s}
+.card:nth-of-type(7){animation-delay:.38s}
+.card:nth-of-type(8){animation-delay:.44s}
+.card::after{content:"";position:absolute;top:-40%;bottom:-40%;left:-70%;right:-70%;pointer-events:none;
+  background:linear-gradient(115deg,transparent 38%,rgba(255,255,255,.7) 50%,transparent 62%);
+  transform:translateX(-55%);opacity:0;transition:opacity .25s ease}
+.card:hover,.card:focus-within,.card.lit{
+  background:var(--card-lit);border-color:var(--glass-line-lit);transform:translateY(-3px);
+  box-shadow:0 18px 44px rgba(21,26,33,.16), 0 0 0 1px rgba(255,255,255,.45), inset 0 1px 0 rgba(255,255,255,.85)}
+.card:hover::after,.card.lit::after{opacity:1;transform:translateX(55%);transition:transform 1.1s ease, opacity .3s ease}
 .pill{display:inline-block;font-size:.74rem;font-weight:650;letter-spacing:.03em;text-transform:uppercase;
   padding:3px 9px;border-radius:999px;margin-bottom:8px}
 .pill--bad{background:var(--bad-bg);color:var(--bad)}
@@ -50,7 +72,7 @@ p{margin:0 0 10px}
 .finding--good,.finding--info{border-left-color:#cfd4da}
 .detail{margin:8px 0 0;padding-left:18px;color:var(--muted);font-size:.9rem}
 .detail li{margin:2px 0;word-break:break-word}
-.fix{background:#f6f7f8;border:1px solid var(--line);border-radius:9px;padding:12px 14px;margin:14px 0 0}
+.fix{background:rgba(255,255,255,.45);border:1px solid rgba(255,255,255,.72);border-radius:12px;padding:12px 14px;margin:14px 0 0}
 .fix h4{margin:0 0 6px}
 .fix ol{margin:6px 0 0;padding-left:18px}
 .fix li{margin:4px 0}
@@ -65,16 +87,37 @@ ol.priority li{margin:6px 0}
 .pass{list-style:none;padding:0;margin:6px 0 0;font-size:.92rem;color:var(--muted)}
 .pass li{margin:4px 0;padding-left:20px;position:relative}
 .pass li:before{content:"✓";position:absolute;left:0;color:var(--good);font-weight:700}
-form.check{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0 8px}
-input[type=text]{flex:1 1 260px;padding:12px 14px;font-size:1rem;border:1px solid #c8ccd2;border-radius:9px;background:#fff}
-button{padding:12px 20px;font-size:1rem;font-weight:600;border:0;border-radius:9px;background:#151a21;color:#fff;cursor:pointer}
-button:hover{background:#2b333e}
+form.check{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0 8px;padding:12px;border-radius:16px;
+  background:rgba(255,255,255,.42);border:1px solid rgba(255,255,255,.72);
+  box-shadow:0 10px 26px rgba(21,26,33,.08);
+  -webkit-backdrop-filter:blur(12px) saturate(140%);backdrop-filter:blur(12px) saturate(140%)}
+input[type=text]{flex:1 1 260px;padding:12px 14px;font-size:1rem;border:1px solid rgba(255,255,255,.9);border-radius:12px;
+  background:rgba(255,255,255,.62);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.7), 0 6px 16px rgba(21,26,33,.07);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  transition:box-shadow .3s ease, background .3s ease}
+input[type=text]:focus{outline:none;background:rgba(255,255,255,.85);
+  box-shadow:0 0 0 3px rgba(23,96,60,.18), 0 8px 22px rgba(21,26,33,.12)}
+button{padding:12px 20px;font-size:1rem;font-weight:600;border:0;border-radius:12px;background:#151a21;color:#fff;cursor:pointer;
+  box-shadow:0 8px 22px rgba(21,26,33,.18);
+  transition:transform .25s ease, box-shadow .25s ease, background .25s ease}
+button:hover{background:#2b333e;transform:translateY(-2px);box-shadow:0 12px 28px rgba(21,26,33,.24)}
+button:active{transform:translateY(0)}
 .error{background:var(--bad-bg);color:var(--bad);border-radius:9px;padding:10px 14px;margin:14px 0}
 .hint{color:var(--muted);font-size:.86rem}
 footer{margin-top:40px;border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font-size:.84rem}
 ul.plain{margin:6px 0 0;padding-left:20px}
+@media (prefers-reduced-motion: reduce){
+  .card{animation:none}
+  .card:hover,.card.lit{transform:none}
+  .card::after{display:none}
+}
 @media print{
-  body{background:#fff} .noprint{display:none} .card{break-inside:avoid;border-color:#ccc}
+  body{background:#fff} .noprint{display:none}
+  .card{break-inside:avoid;border-color:#ccc;background:#fff;box-shadow:none;animation:none;
+    -webkit-backdrop-filter:none;backdrop-filter:none}
+  .card::after{display:none}
+  form.check{background:#fff;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
   a{color:inherit;text-decoration:none} pre{background:#f2f2f2;color:#111;border:1px solid #ddd}
   #bg{display:none}
 }
@@ -98,7 +141,7 @@ ${body}
 <p>The basic report looks only at information anyone on the internet can see: public DNS records and your own home page. The deeper checks run only after you prove you control the domain. Nothing is ever changed or exploited.</p>
 <p>Free to use. Source and issues: <a href="https://github.com/AlmisAli/security-checkup">github.com/AlmisAli/security-checkup</a></p>
 </footer>
-</div><script src="/bg.js" defer></script></body></html>`;
+</div><script src="/bg.js" defer></script><script src="/ui.js" defer></script></body></html>`;
 }
 
 export function renderHome({ error = '', value = '' } = {}) {

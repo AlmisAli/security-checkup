@@ -1,0 +1,143 @@
+{
+  "domain": "ottawafoodbank.ca",
+  "note": "Captured check output, replayed by test/offline.mjs. No network at test time.",
+  "raw": {
+    "domain": "ottawafoodbank.ca",
+    "version": "0.1.0",
+    "checkedAt": "2026-01-01T00:00:00.000Z",
+    "findings": [
+      {
+        "id": "mx",
+        "area": "email",
+        "title": "Mail servers",
+        "status": "good",
+        "summary": "Mail for this domain is handled by 1 mail server.",
+        "detail": [
+          "ottawafoodbank-ca.mail.protection.outlook.com."
+        ],
+        "fix": null
+      },
+      {
+        "id": "spf",
+        "area": "email",
+        "title": "SPF (stops others sending as you)",
+        "status": "good",
+        "summary": "SPF is published and ends in -all, which tells receiving servers to reject mail from anything not listed.",
+        "detail": [
+          "v=spf1 include:spf.protection.outlook.com include:media2.akaraisin.com ip4:207.236.117.130 ip6:2603:10b6:c01:5c::6 ip4:40.76.38.113 include:outboundmail.blackbaud.net include:sendgrid.net include:spfa.cpmails.com -all"
+        ],
+        "fix": null
+      },
+      {
+        "id": "dmarc",
+        "area": "email",
+        "title": "DMARC (tells receivers what to do)",
+        "status": "good",
+        "summary": "DMARC is published and enforced (p=reject), so forged mail can be blocked.",
+        "detail": [
+          "v=DMARC1; p=reject; rua=mailto:lhufbvsj@ag.us.dmarcian.com; ruf=mailto:lhufbvsj@fr.us.dmarcian.com; fo=1; adkim=r; aspf=r; pct=100; rf=afrf; ri=86400"
+        ],
+        "fix": null
+      },
+      {
+        "id": "dkim",
+        "area": "email",
+        "title": "DKIM (proves mail really came from you)",
+        "status": "good",
+        "summary": "A DKIM key was found under the common selector \"selector1\", so your mail is signed.",
+        "detail": [
+          "selector1._domainkey.ottawafoodbank.ca"
+        ],
+        "fix": null
+      },
+      {
+        "id": "https",
+        "area": "website",
+        "title": "HTTPS",
+        "status": "good",
+        "summary": "The secure connection worked. The site answered with status 403, which means it refused this automated request (many sites block bots this way).",
+        "detail": [],
+        "fix": null
+      },
+      {
+        "id": "website-unreadable",
+        "area": "website",
+        "title": "Website settings",
+        "status": "skip",
+        "summary": "Your site refused our automated request (status 403), so we could not read its headers. That is not a finding: blocking bots is normal, and the headers on a block page would tell you nothing. Everything else on this page still holds.",
+        "detail": [],
+        "fix": {
+          "title": "If you want the header checks too",
+          "steps": [
+            "Ask your host or website provider whether they can allow our checker, or run the check again later; many blocks are temporary."
+          ]
+        }
+      },
+      {
+        "id": "caa",
+        "area": "domain",
+        "title": "CAA (who may issue certificates)",
+        "status": "info",
+        "summary": "No CAA record. Optional, but it is a cheap extra lock: it tells certificate authorities only your provider may issue for you.",
+        "detail": [],
+        "fix": {
+          "title": "Optional: pin your certificate authority",
+          "steps": [
+            "Add a CAA record naming your host's certificate authority, for example letsencrypt.org."
+          ],
+          "snippet": {
+            "label": "DNS record",
+            "text": "ottawafoodbank.ca.  CAA  0 issue \"letsencrypt.org\""
+          }
+        }
+      },
+      {
+        "id": "dnssec",
+        "area": "domain",
+        "title": "DNSSEC (stops DNS answers being faked)",
+        "status": "info",
+        "summary": "DNSSEC is not enabled. Optional, but it is the only defence against someone faking your DNS answers.",
+        "detail": [],
+        "fix": {
+          "title": "Optional: turn on DNSSEC",
+          "steps": [
+            "Turn on DNSSEC in your DNS provider, then add the DS record it gives you at your domain registrar."
+          ]
+        }
+      },
+      {
+        "id": "age",
+        "area": "domain",
+        "title": "Domain age",
+        "status": "good",
+        "summary": "This domain has been registered for 16 years, which is a good sign for an established organisation.",
+        "detail": [
+          "Registered 2011-05-21"
+        ],
+        "fix": null
+      }
+    ],
+    "site": null
+  },
+  "golden": {
+    "score": 100,
+    "counts": {
+      "good": 6,
+      "warn": 0,
+      "bad": 0,
+      "info": 2,
+      "skip": 1
+    },
+    "statuses": {
+      "mx": "good",
+      "spf": "good",
+      "dmarc": "good",
+      "dkim": "good",
+      "https": "good",
+      "website-unreadable": "skip",
+      "caa": "info",
+      "dnssec": "info",
+      "age": "good"
+    }
+  }
+}

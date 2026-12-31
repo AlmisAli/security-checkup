@@ -1,0 +1,270 @@
+{
+  "domain": "wikipedia.org",
+  "note": "Captured check output, replayed by test/offline.mjs. No network at test time.",
+  "raw": {
+    "domain": "wikipedia.org",
+    "version": "0.1.0",
+    "checkedAt": "2026-01-01T00:00:00.000Z",
+    "findings": [
+      {
+        "id": "mx",
+        "area": "email",
+        "title": "Mail servers",
+        "status": "good",
+        "summary": "Mail for this domain is handled by 2 mail servers.",
+        "detail": [
+          "mx-in1001.wikimedia.org.",
+          "mx-in2001.wikimedia.org."
+        ],
+        "fix": null
+      },
+      {
+        "id": "spf",
+        "area": "email",
+        "title": "SPF (stops others sending as you)",
+        "status": "warn",
+        "summary": "SPF is published but ends in ~all, which only marks suspicious mail as spam. -all is stronger once you are sure everything you send from is listed.",
+        "detail": [
+          "v=spf1 include:_cidrs.wikimedia.org ~all"
+        ],
+        "fix": {
+          "title": "Tighten the end of the record",
+          "steps": [
+            "Once every service you send mail from is in the record, change ~all to -all."
+          ]
+        }
+      },
+      {
+        "id": "dmarc",
+        "area": "email",
+        "title": "DMARC (tells receivers what to do)",
+        "status": "good",
+        "summary": "DMARC is published and enforced (p=reject), so forged mail can be blocked.",
+        "detail": [
+          "v=DMARC1; p=reject; rua=mailto:dmarc-rua@wikimedia.org;"
+        ],
+        "fix": null
+      },
+      {
+        "id": "dkim",
+        "area": "email",
+        "title": "DKIM (proves mail really came from you)",
+        "status": "info",
+        "summary": "No DKIM key was found under the selector names we try. Many providers use a custom name, so this is often fine, but it is worth confirming with whoever runs your email.",
+        "detail": [],
+        "fix": {
+          "title": "Check with your email provider",
+          "steps": [
+            "Ask them whether DKIM signing is on and which selector they use. Turning DKIM on is usually one click in their admin panel."
+          ]
+        }
+      },
+      {
+        "id": "https",
+        "area": "website",
+        "title": "HTTPS",
+        "status": "good",
+        "summary": "The site answers over HTTPS (status 200).",
+        "detail": [
+          "Ended up at https://www.wikipedia.org/"
+        ],
+        "fix": null
+      },
+      {
+        "id": "http-redirect",
+        "area": "website",
+        "title": "Plain http redirects to HTTPS",
+        "status": "good",
+        "summary": "Visitors who type the address without \"https\" are sent to the secure version.",
+        "detail": [],
+        "fix": null
+      },
+      {
+        "id": "hsts",
+        "area": "website",
+        "title": "HSTS (remembers to use HTTPS)",
+        "status": "good",
+        "summary": "HSTS is on for 1231 days.",
+        "detail": [
+          "max-age=106384710; includeSubDomains; preload"
+        ],
+        "fix": null
+      },
+      {
+        "id": "csp",
+        "area": "website",
+        "title": "Content-Security-Policy (limits what can run)",
+        "status": "warn",
+        "summary": "No Content-Security-Policy header. This is the main defence against malicious scripts being injected into your pages, which is how many small-site compromises turn into attacks on visitors.",
+        "detail": [],
+        "fix": {
+          "title": "Add a starting policy, then loosen only where needed",
+          "steps": [
+            "Add the header below and click through the site once. If something breaks (a font, a form, an embedded video), add that source to the policy.",
+            "If your site is on WordPress or Squarespace, check their settings first: they often provide a policy or break with a strict one."
+          ],
+          "snippet": {
+            "label": "Header",
+            "text": "Content-Security-Policy: default-src 'self'; img-src 'self' data:; frame-ancestors 'none'"
+          }
+        }
+      },
+      {
+        "id": "frame",
+        "area": "website",
+        "title": "Clickjacking protection",
+        "status": "warn",
+        "summary": "Nothing stops another site from loading your pages inside a frame, which is how clickjacking tricks work.",
+        "detail": [],
+        "fix": {
+          "title": "Add one header",
+          "steps": [
+            "Add X-Frame-Options, or frame-ancestors in the Content-Security-Policy above."
+          ],
+          "snippet": {
+            "label": "Header",
+            "text": "X-Frame-Options: DENY"
+          }
+        }
+      },
+      {
+        "id": "nosniff",
+        "area": "website",
+        "title": "MIME sniffing protection",
+        "status": "warn",
+        "summary": "No X-Content-Type-Options header, so browsers may guess a file type and run an upload as a script.",
+        "detail": [],
+        "fix": {
+          "title": "Add one header",
+          "steps": [
+            "Add this header for all responses."
+          ],
+          "snippet": {
+            "label": "Header",
+            "text": "X-Content-Type-Options: nosniff"
+          }
+        }
+      },
+      {
+        "id": "referrer",
+        "area": "website",
+        "title": "Referrer-Policy (what leaks to other sites)",
+        "status": "warn",
+        "summary": "No Referrer-Policy. Full page addresses, sometimes including personal details in links, are sent to other sites visitors click through to.",
+        "detail": [],
+        "fix": {
+          "title": "Add one header",
+          "steps": [
+            "This keeps the domain but drops the page address."
+          ],
+          "snippet": {
+            "label": "Header",
+            "text": "Referrer-Policy: strict-origin-when-cross-origin"
+          }
+        }
+      },
+      {
+        "id": "permissions",
+        "area": "website",
+        "title": "Permissions-Policy (camera, microphone, location)",
+        "status": "info",
+        "summary": "No Permissions-Policy. This is optional, but it stops embedded third-party code from asking for camera, microphone or location access.",
+        "detail": [],
+        "fix": {
+          "title": "Optional: turn off what you do not use",
+          "steps": [
+            "Add this header and remove any feature your site genuinely needs."
+          ],
+          "snippet": {
+            "label": "Header",
+            "text": "Permissions-Policy: camera=(), microphone=(), geolocation=()"
+          }
+        }
+      },
+      {
+        "id": "banners",
+        "area": "website",
+        "title": "Software versions advertised",
+        "status": "info",
+        "summary": "The server announces which software it runs. This is not a hole by itself, but it tells an attacker exactly which known bugs to try.",
+        "detail": [
+          "Server: ATS/9.2.17"
+        ],
+        "fix": {
+          "title": "Hide the banner",
+          "steps": [
+            "Ask your host or CDN to remove the Server and X-Powered-By headers. Cloudflare, Netlify and Vercel can strip them for you."
+          ]
+        }
+      },
+      {
+        "id": "caa",
+        "area": "domain",
+        "title": "CAA (who may issue certificates)",
+        "status": "good",
+        "summary": "This domain lists which certificate authorities may issue certificates for it, which blocks a whole class of fake certificates.",
+        "detail": [
+          "0 iodef \"mailto:dns-admin@wikimedia.org\"",
+          "0 issue \"digicert.com\"",
+          "0 issue \"letsencrypt.org\"",
+          "0 issue \"pki.goog\""
+        ],
+        "fix": null
+      },
+      {
+        "id": "dnssec",
+        "area": "domain",
+        "title": "DNSSEC (stops DNS answers being faked)",
+        "status": "info",
+        "summary": "DNSSEC is not enabled. Optional, but it is the only defence against someone faking your DNS answers.",
+        "detail": [],
+        "fix": {
+          "title": "Optional: turn on DNSSEC",
+          "steps": [
+            "Turn on DNSSEC in your DNS provider, then add the DS record it gives you at your domain registrar."
+          ]
+        }
+      },
+      {
+        "id": "age",
+        "area": "domain",
+        "title": "Domain age",
+        "status": "good",
+        "summary": "This domain has been registered for 26 years, which is a good sign for an established organisation.",
+        "detail": [
+          "Registered 2001-01-13"
+        ],
+        "fix": null
+      }
+    ],
+    "site": null
+  },
+  "golden": {
+    "score": 80,
+    "counts": {
+      "good": 7,
+      "warn": 5,
+      "bad": 0,
+      "info": 4,
+      "skip": 0
+    },
+    "statuses": {
+      "mx": "good",
+      "spf": "warn",
+      "dmarc": "good",
+      "dkim": "info",
+      "https": "good",
+      "http-redirect": "good",
+      "hsts": "good",
+      "csp": "warn",
+      "frame": "warn",
+      "nosniff": "warn",
+      "referrer": "warn",
+      "permissions": "info",
+      "banners": "info",
+      "caa": "good",
+      "dnssec": "info",
+      "age": "good"
+    }
+  }
+}

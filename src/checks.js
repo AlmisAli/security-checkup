@@ -6,6 +6,7 @@
 // exposed files live behind domain ownership verification (see README).
 
 import { doh, txt } from './dns.js';
+import { fetchLimited } from './fetcher.js';
 
 export const VERSION = '0.1.0';
 const USER_AGENT = `SecurityCheckup/${VERSION} (public security checkup for non-profits)`;
@@ -66,37 +67,32 @@ function shortError(error) {
 /** Fetch the site's home page over https, and check whether http redirects to it. */
 export async function probeSite(domain, opts = {}) {
   const fetchImpl = opts.fetchImpl || fetch;
+  const timeoutMs = opts.timeoutMs || 9000;
   const result = { https: null, http: null, headers: {}, finalUrl: '', error: null, httpError: null };
 
   try {
-    const res = await fetchImpl(`https://${domain}/`, {
-      redirect: 'follow',
+    const res = await fetchLimited(`https://${domain}/`, {
+      fetchImpl,
+      timeoutMs,
+      maxRedirects: 5,
       headers: { 'user-agent': USER_AGENT, accept: 'text/html,*/*' },
-      signal: AbortSignal.timeout(opts.timeoutMs || 9000),
     });
     result.https = res.status;
-    result.finalUrl = res.url || `https://${domain}/`;
+    result.finalUrl = res.url;
     result.headers = headersToObject(res.headers);
-    if (res.body && typeof res.body.cancel === 'function') {
-      try { await res.body.cancel(); } catch { /* body already consumed or locked */ }
-    }
+    result.redirects = res.redirects;
   } catch (error) {
     result.error = shortError(error);
   }
 
   try {
-    const res = await fetchImpl(`http://${domain}/`, {
-      redirect: 'manual',
+    const res = await fetchLimited(`http://${domain}/`, {
+      fetchImpl,
+      timeoutMs,
+      follow: false,
       headers: { 'user-agent': USER_AGENT, accept: 'text/html,*/*' },
-      signal: AbortSignal.timeout(opts.timeoutMs || 9000),
     });
-    result.http = {
-      status: res.status,
-      location: res.headers.get('location') || '',
-    };
-    if (res.body && typeof res.body.cancel === 'function') {
-      try { await res.body.cancel(); } catch { /* ignore */ }
-    }
+    result.http = { status: res.status, location: res.headers.get('location') || '' };
   } catch (error) {
     result.httpError = shortError(error);
   }
@@ -483,13 +479,16 @@ async function checkDomain(domain, opts) {
 /** Registration date from RDAP (the modern replacement for WHOIS). */
 export async function domainAge(domain, opts = {}) {
   const fetchImpl = opts.fetchImpl || fetch;
-  const res = await fetchImpl(`https://rdap.org/domain/${encodeURIComponent(domain)}`, {
+  const res = await fetchLimited(`https://rdap.org/domain/${encodeURIComponent(domain)}`, {
+    fetchImpl,
+    timeoutMs: opts.timeoutMs || 8000,
+    maxRedirects: 3,
+    maxBytes: 128 * 1024,
+    readBody: true,
     headers: { accept: 'application/rdap+json', 'user-agent': USER_AGENT },
-    redirect: 'follow',
-    signal: AbortSignal.timeout(opts.timeoutMs || 8000),
   });
-  if (!res.ok) throw new Error(`RDAP lookup failed (${res.status})`);
-  const body = await res.json();
+  if (res.status < 200 || res.status >= 300) throw new Error(`RDAP lookup failed (${res.status})`);
+  const body = JSON.parse(res.body || '{}');
   const events = Array.isArray(body.events) ? body.events : [];
   const registration = events.find((e) => /registration/i.test(e.eventAction || ''));
   if (!registration || !registration.eventDate) return null;

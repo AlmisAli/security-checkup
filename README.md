@@ -111,9 +111,16 @@ src/score.js    scoring and priority order
 src/render.js   server-rendered HTML and plain text
 src/verify.js   proof-of-control codes (HMAC, no storage)
 src/deep.js     the owner-verified checks, fixed path list
+src/fetcher.js  outbound HTTP with deadlines, redirect limits, body caps
+src/ratelimit.js per-client rate limiting in a Durable Object
+src/background.js the page background, served as /bg.js
+src/ui.js       tap feedback for the cards, served as /ui.js
 src/app.js      routing, caching, rate limiting, security headers
 src/dev.mjs     local Node server
-test/smoke.mjs  real-domain smoke test
+test/offline.mjs replayed fixtures, no network
+test/net.mjs    fetcher limits against a local server
+test/deep.mjs   deep checks against a local fake site
+test/smoke.mjs  real-domain smoke test (npm run test:live)
 ```
 
 A finding looks like this:
@@ -129,6 +136,22 @@ A finding looks like this:
   fix: { title: '...', steps: ['...'], snippet: { label: 'DNS record', text: '...' } }
 }
 ```
+
+## Staying up under load
+
+Three things are deliberately boring and hard to break:
+
+- **Rate limiting** is per client and lives in a Durable Object, so one client gets
+  one counter no matter how many isolates Cloudflare runs. If the object is
+  unavailable the in-memory counter takes over rather than blocking everyone.
+- **Tests never touch the internet.** `npm test` replays saved check output from
+  `test/fixtures/`, plus a local server for the fetcher and the deep checks. A real
+  domain changing its DNS cannot turn the build red. `npm run test:live` is the
+  opt-in real-domain smoke test; `npm run fixtures` re-captures the saved output
+  when a check change is meant to change a score.
+- **Outbound fetches are bounded.** Every request this site makes to someone
+  else's server has a per-hop deadline, a deadline for the whole redirect chain, a
+  redirect budget, and a byte cap on the response body (`src/fetcher.js`).
 
 ## Roadmap
 
