@@ -1,0 +1,12 @@
+# Render free web service. No card required. Sleeps after 15 minutes idle.
+services:
+  - type: web
+    name: security-checkup
+    runtime: node
+    plan: free
+    buildCommand: "echo no build step"
+    startCommand: "node src/dev.mjs"
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: "22"

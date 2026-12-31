@@ -1,0 +1,7 @@
+# Cloudflare Workers. Free plan: 100,000 requests/day, no card required.
+name = "security-checkup"
+main = "src/app.js"
+compatibility_date = "2026-12-01"
+
+[observability]
+enabled = true

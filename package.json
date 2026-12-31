@@ -1,0 +1,19 @@
+{
+  "name": "security-checkup",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Free, plain-language security checkup for small non-profits and student clubs",
+  "scripts": {
+    "dev": "node src/dev.mjs",
+    "test": "node test/smoke.mjs && node test/deep.mjs",
+    "start": "node src/dev.mjs"
+  },
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "wrangler": "^4.177.0"
+  }
+}
