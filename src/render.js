@@ -27,7 +27,8 @@ const STYLE = `
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);
   font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
-.wrap{max-width:780px;margin:0 auto;padding:28px 20px 72px}
+.wrap{position:relative;z-index:1;max-width:780px;margin:0 auto;padding:28px 20px 72px}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.85}
 a{color:#14498c}
 h1{font-size:1.9rem;line-height:1.2;margin:0 0 6px;letter-spacing:-0.01em}
 h2{font-size:1.15rem;margin:34px 0 4px}
@@ -75,6 +76,7 @@ ul.plain{margin:6px 0 0;padding-left:20px}
 @media print{
   body{background:#fff} .noprint{display:none} .card{break-inside:avoid;border-color:#ccc}
   a{color:inherit;text-decoration:none} pre{background:#f2f2f2;color:#111;border:1px solid #ddd}
+  #bg{display:none}
 }
 `;
 
@@ -88,13 +90,15 @@ function layout({ title, body, description }) {
 <meta name="description" content="${escapeHtml(description || 'A free, plain-language security checkup for small non-profits and student clubs.')}">
 <style>${STYLE}</style>
 </head>
-<body><div class="wrap">
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+<div class="wrap">
 ${body}
 <footer>
 <p>The basic report looks only at information anyone on the internet can see: public DNS records and your own home page. The deeper checks run only after you prove you control the domain. Nothing is ever changed or exploited.</p>
 <p>Free to use. Source and issues: <a href="https://github.com/AlmisAli/security-checkup">github.com/AlmisAli/security-checkup</a></p>
 </footer>
-</div></body></html>`;
+</div><script src="/bg.js" defer></script></body></html>`;
 }
 
 export function renderHome({ error = '', value = '' } = {}) {

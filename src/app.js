@@ -6,6 +6,7 @@ import { buildReport } from './score.js';
 import { runDeepChecks } from './deep.js';
 import { serverSecret, verifyToken, verificationRecord, isVerified } from './verify.js';
 import { renderHome, renderReport, renderVerify, renderError, renderText } from './render.js';
+import { BACKGROUND_JS } from './background.js';
 
 const CACHE_TTL_MS = 10 * 60 * 1000;
 const RATE_WINDOW_MS = 10 * 60 * 1000;
@@ -15,7 +16,7 @@ const cache = new Map(); // domain -> { at, report }
 const buckets = new Map(); // client -> { at, count }
 
 const SECURITY_HEADERS = {
-  'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
+  'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; script-src 'self'; img-src 'self' data:; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
   'x-content-type-options': 'nosniff',
   'x-frame-options': 'DENY',
   'referrer-policy': 'strict-origin-when-cross-origin',
@@ -65,6 +66,11 @@ export async function handle(request, env = {}) {
   const url = new URL(request.url);
 
   if (url.pathname === '/healthz') return new Response('ok', { headers: { 'content-type': 'text/plain' } });
+  if (url.pathname === '/bg.js') {
+    return new Response(BACKGROUND_JS, {
+      headers: { ...SECURITY_HEADERS, 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'public, max-age=86400' },
+    });
+  }
   if (url.pathname === '/' && (request.method === 'GET' || request.method === 'HEAD')) {
     return respond(renderHome({ value: url.searchParams.get('domain') || '' }));
   }
